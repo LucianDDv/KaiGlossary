@@ -684,7 +684,7 @@ fn main() {
     )
     .ok();
     let main_win = WindowBuilder::new()
-        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.0")
+        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.1")
         .with_window_icon(app_icon.clone())
         .with_inner_size(LogicalSize::new(1280.0, 820.0))
         .with_min_inner_size(LogicalSize::new(860.0, 560.0))
