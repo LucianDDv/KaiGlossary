@@ -646,7 +646,15 @@ pub fn read_latest_save_snapshot(
     }
 
     let match_quest_done = |qtitle: &str| -> bool {
-        let nt = norm_sync(qtitle);
+        let stripped = qtitle
+            .split_once(':')
+            .filter(|(p, _)| {
+                let pl = p.to_ascii_lowercase();
+                pl.contains("4spg") || pl.contains("topic")
+            })
+            .map(|(_, rest)| rest)
+            .unwrap_or(qtitle);
+        let nt = norm_sync(stripped);
         if nt.is_empty() {
             return false;
         }
@@ -864,6 +872,59 @@ mod verification {
             match_stage_idx("Act III", "Van Route 4", "Rean Lv13", &stages),
             Some(14)
         );
+        // Verify all 21 chapters including (autosave) prefixes & possessive route names
+        let cases: [(&str, &str, &str, usize); 21] = [
+            ("Prologue", "VAR-halla Sector", "", 0),
+            ("(autosave)Act I - Part 1", "Edith - Old Town", "Morning", 1),
+            ("Act I - Part 1", "Western Outskirts", "Morning", 2),
+            ("(autosave)Act I - Part 2", "Edith - Tyrell District", "Afternoon", 3),
+            ("Act I - Part 2", "Blacklight District", "Afternoon", 4),
+            ("(autosave)Act I - Part 3", "Edith - Old Town", "Night", 5),
+            ("Act I - Part 3", "Lèvre District", "Night", 6),
+            ("Act II - Rean's Route 1", "Basel", "", 7),
+            ("(autosave)Act II - Van's Route 1", "Edith", "", 8),
+            ("Act II - Kevin's Route 1", "Tharbad", "", 9),
+            ("Intermission", "Interstitial Sanctum", "", 10),
+            ("Act II - Rean's Route 2", "Basel", "", 11),
+            ("Act II - Van's Route 2", "Edith", "", 12),
+            ("Act II - Van's Route 3", "Edith", "", 13),
+            ("Act III - Van's Route 4", "Anchorville", "", 14),
+            ("Act III - Kevin's Route 2", "Tharbad", "", 15),
+            ("Act III - Van's Route 5", "Anchorville", "", 16),
+            ("Act III - Rean's Route 3", "Longlai", "", 17),
+            ("Act III - Van's Route 6", "Edith", "", 18),
+            ("Act III - Kevin's Route 3", "Tharbad", "", 19),
+            ("(autosave)Finale", "Vantail", "", 20),
+        ];
+        for (title, sub, det, expected) in cases {
+            assert_eq!(
+                match_stage_idx(title, sub, det, &stages),
+                Some(expected),
+                "Stage mismatch for ({title}, {sub}, {det})"
+            );
+        }
+        // Verify all 49 quest panel titles strip prefix to exact DB keys (no Anchorville Bounty 1/2 collision)
+        let db: SaveDb = serde_json::from_slice(include_bytes!("../../kai_save_db.json")).unwrap();
+        for st in &stages {
+            for q in &st.quests {
+                let stripped = q
+                    .t
+                    .split_once(':')
+                    .filter(|(p, _)| {
+                        let pl = p.to_ascii_lowercase();
+                        pl.contains("4spg") || pl.contains("topic")
+                    })
+                    .map(|(_, rest)| rest)
+                    .unwrap_or(&q.t);
+                let nk = norm_sync(stripped);
+                assert!(
+                    db.quests.contains_key(&nk),
+                    "Quest '{}' did not exact-match DB key '{}'",
+                    q.t,
+                    nk
+                );
+            }
+        }
     }
     #[test]
     fn reject_corrupt() {
