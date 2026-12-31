@@ -286,7 +286,7 @@ function draw(){
 
   <div class="set-sec"><h3>${tr('Синхронизация сохранений','Save Sync')}</h3>
   <div class="gridForm">
-   ${tr('Папка сохранений','Save folder')}<input id="uRoot" placeholder="${tr('По умолчанию (Saved Games/Falcom/Kai)','Default (Saved Games/Falcom/Kai)')}" value="${esc(PROG.saveRoot||'')}">
+   ${tr('Папка сохранений','Save folder')}<div class="set-btns" style="width:100%"><input id="uRoot" style="flex:1" placeholder="${tr('По умолчанию (Saved Games/Falcom/Kai)','Default (Saved Games/Falcom/Kai)')}" value="${esc(PROG.saveRoot||'')}">${command('openSaveFolder',tr('📂 Открыть папку','📂 Open Folder'))}</div>
    ${command('scanSlots',tr('Обновить слоты','Refresh slots'))} ${menu(slotOpts,PROG.slot||'','uSlot')}
    ${tr('Интервал автопроверки','Auto-sync interval')}<div class="set-btns">${syncPresets} ${command('syncIntM','-1m')} ${command('syncIntP','+1m')} <small style="margin-left:4px">${m===0?tr('Выкл.','Off'):m+tr(' мин',' min')}</small></div>
   </div>
@@ -311,7 +311,7 @@ function draw(){
   </div>
 
   <div class="set-sec"><h3>${tr('Резервные копии','Backup & Data')}</h3>
-  <div class="set-btns">${command('exportJson',tr('Экспорт JSON','Export JSON'))} <label class="action">${tr('Импорт JSON','Import JSON')}<input hidden type="file" id="uImport" accept=".json"></label></div>
+  <div class="set-btns">${command('exportJson',tr('Экспорт JSON','Export JSON'))} <label class="action">${tr('Импорт JSON','Import JSON')}<input hidden type="file" id="uImport" accept=".json"></label> ${command('openDataFolder',tr('📂 Папка данных','📂 Open Data Folder'))}</div>
   </div>
 
   <div class="set-btns">${command('saveSettings',tr('Сохранить и применить','Save & Apply'),true)}</div>`;
@@ -325,7 +325,7 @@ function draw(){
   <h3>${tr('Добавить противника','Add enemy')}</h3><input id="enemyName" placeholder="Name" maxlength="120"> <input type="number" id="enemyId" placeholder="ID" min="0" max="1023"> ${command('addEnemy','+')}
   <h3>${tr('Привязать код карты к этапу','Map code override')}</h3><input id="locCode" maxlength="16" value="${esc(PROG.snapshot?.location_code||'')}"> ${command('setLoc',tr('Связать','Link'))} ${command('unlink',tr('Отвязать','Unlink'))}`;
  }else{
-  html=`<article>Windows x64 · KaiGlossary 2.10.1 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
+  html=`<article>Windows x64 · KaiGlossary 2.10.2 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
   Promise.all([fetch('/api/log').then(r=>r.json()),fetch('/api/hotkey_status').then(r=>r.json())]).then(([log,hk])=>setText('logText',[hk.warning,...log].filter(Boolean).join('\n')||'OK'));
  }
  if(['items','overview'].includes(currentTab)&&catalog.hints[PROG.stageIdx])html='<article>⚑ '+esc(tr(...catalog.hints[PROG.stageIdx]))+'</article>'+html;
@@ -396,6 +396,8 @@ $('hub').onclick=async e=>{
  if(c==='syncIntM'){PROG.syncIntervalMin=Math.max(0,(PROG.syncIntervalMin??10)-1);scheduleAutoSync();queueSave();draw();return}
  if(c==='syncIntP'){PROG.syncIntervalMin=Math.min(120,(PROG.syncIntervalMin??10)+1);scheduleAutoSync();queueSave();draw();return}
  if(c==='scanSlots'){await refreshSlotList(v('uRoot'));showToast(tr('Список слотов обновлён','Slots refreshed'));return}
+ if(c==='openSaveFolder'){await post('open_folder',{kind:'save',root:v('uRoot')});return}
+ if(c==='openDataFolder'){await post('open_folder',{kind:'data'});return}
  if(c==='syncNow'){await doSync(true);draw();return}
  if(c==='unmuteAuto'){await flush();PROG=(await post('restore_auto')).prog;render();draw();showToast(tr('Автоотметки восстановлены','Automatic marks restored'));return}
  if(c==='exportJson'){await flush();const data=await post('export');showToast(data.msg);return}
