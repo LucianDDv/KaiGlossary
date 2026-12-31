@@ -46,9 +46,10 @@ To make the Open Edition a **1:1 match** with a full offline embedded build usin
    ```bash
    python build_guide_pack.py --from-saved-html ./saved_pages --install
    ```
+   Local images from browser `*_files/` subfolders are automatically copied into `glossary_assets/` inside `guide_pack.zip` so screenshots and maps render offline.
 
 2. **Method B — Polite Rate-Limited URL Fetch (Gentle mode):**
-   Strictly single-threaded, respects `robots.txt`, waits a randomized **3–6 second** delay between requests, caches pages locally in `.guide_cache/` so re-runs never re-hit the server, backs off automatically on `429`/`503`, and stops immediately if a CAPTCHA or bot check appears:
+   Strictly single-threaded, respects `robots.txt`, waits a randomized **3–6 second** delay between requests, caches pages locally in `.guide_cache/` so re-runs never re-hit the server, backs off automatically on `429`/`503`, and stops immediately if a CAPTCHA or bot check appears. *(Note: Cloudflare/anti-bot-protected sites such as Neoseeker return HTTP 403 to automated HTTP clients — for those sites, use **Method A** or the built-in **Walkthrough URL Reader**.)*
    ```bash
    python build_guide_pack.py --fetch-url https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough --install
    ```
