@@ -107,7 +107,7 @@ function loadView(){
  activeKeys=PROG.keys;SNAP=PROG.snapshot||null;layoutKey='';chooseMap();adaptLayout();applyTheme();scheduleAutoSync();render();localize();
 }
 function localize(){
- const texts={btnSync:['Синхр.','Sync'],btnSet:['Настройки','Settings'],btnFull:['Справочник','Glossary'],mapZoom:['Карта','Map'],mzClose:['Закрыть','Close']};
+ const texts={btnSync:['Синхр.','Sync'],btnSet:['Настройки','Settings'],btnFull:['Справочник','Glossary'],mapZoom:['Карта','Map'],mzClose:['Закрыть','Close'],mapAllLbl:['Все карты','All maps']};
  for(const [k,v]of Object.entries(texts))setText(k,tr(...v));
  const mode=opt().mode||'full';
  setText('btnMode',({full:tr('Полный','Full'),compact:tr('Компакт','Compact'),mini:tr('Строка','Minimal')})[mode]);
@@ -327,7 +327,7 @@ function draw(){
   <h3>${tr('Добавить противника','Add enemy')}</h3><input id="enemyName" placeholder="Name" maxlength="120"> <input type="number" id="enemyId" placeholder="ID" min="0" max="1023"> ${command('addEnemy','+')}
   <h3>${tr('Привязать код карты к этапу','Map code override')}</h3><input id="locCode" maxlength="16" value="${esc(PROG.snapshot?.location_code||'')}"> ${command('setLoc',tr('Связать','Link'))} ${command('unlink',tr('Отвязать','Unlink'))}`;
  }else{
-  html=`<article>Windows x64 · KaiGlossary 2.10.9 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
+  html=`<article>Windows x64 · KaiGlossary 2.10.10 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
   Promise.all([fetch('/api/log').then(r=>r.json()),fetch('/api/hotkey_status').then(r=>r.json())]).then(([log,hk])=>setText('logText',[hk.warning,...log].filter(Boolean).join('\n')||'OK'));
  }
  if(['items','overview'].includes(currentTab)&&catalog.hints[PROG.stageIdx])html='<article>⚑ '+esc(tr(...catalog.hints[PROG.stageIdx]))+'</article>'+html;
@@ -452,7 +452,9 @@ function transformMap(){
 }
 function drawMap(){
  if(!catalog||$('mapModal').style.display!=='flex')return;
- const key=PROG.stageIdx+'-'+MAP_IDX,items=rows();
+ const cur=typeof activeModalMap==='function'?activeModalMap():null;
+ const si=cur?cur.item.stageIdx:PROG.stageIdx, mi=cur?cur.item.mapIdx:MAP_IDX;
+ const key=si+'-'+mi,items=rows(si);
  if(key!==mapKey){
   zoom=1;panX=panY=0;mapKey=key;$('pinInfo').onclick=null;$('pinAdd').checked=false;
   $('pinTarget').innerHTML=option('',tr('Своя метка','Own pin'),'')+items.map(t=>option(t.id,(t.num||'')+' '+displayName(t),null)).join('');
