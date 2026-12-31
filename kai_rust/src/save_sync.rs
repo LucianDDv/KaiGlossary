@@ -545,14 +545,19 @@ pub fn read_latest_save_snapshot(
         warning,
     };
 
-    // 1. Items obtained (0x1BB4B0 + item_id * 4)
+    // 1. Items obtained & gourmet dishes consumed (0x1BB4B0 + item_id * 4)
+    //    flg bit 0 (1): obtained at least once; flg bit 2 (4): consumed/sampled
     let mut got_items = HashSet::with_capacity(256);
+    let mut consumed_items = HashSet::with_capacity(128);
     for iid in 0u16..5000 {
         let off = 0x1BB4B0 + (iid as usize) * 4;
         let cnt = read_u16_le(&buf, off);
         let flg = read_u16_le(&buf, off + 2);
         if (flg & 1) != 0 || cnt > 0 {
             got_items.insert(iid);
+        }
+        if (flg & 4) != 0 {
+            consumed_items.insert(iid);
         }
     }
     snap.items_got = got_items.len();
@@ -720,10 +725,16 @@ pub fn read_latest_save_snapshot(
             } else if ty.contains("quest") {
                 match_quest_done(&td.n)
             } else if ty.contains("gourmet") {
-                db.gourmet
-                    .get(&norm_sync(&td.n))
-                    .map(|g| gourmet_rows.contains(g))
-                    .unwrap_or(false)
+                let nk = norm_sync(&td.n);
+                db.items
+                    .get(&nk)
+                    .map(|ids| ids.iter().any(|id| consumed_items.contains(id)))
+                    .unwrap_or_else(|| {
+                        db.gourmet
+                            .get(&nk)
+                            .map(|g| gourmet_rows.contains(g))
+                            .unwrap_or(false)
+                    })
             } else if ty.contains("brochure") {
                 // A cinema opportunity does not identify a specific movie.
                 false
