@@ -485,6 +485,35 @@ fn start_http_server(
                                     .map_err(|_| "Window closed")?;
                                 return Ok(json!({"ok":true}));
                             }
+                            if route == "/api/open_folder" {
+                                let kind = v["kind"].as_str().unwrap_or("save");
+                                let dir = if kind == "data" {
+                                    progress::app_data_dir()
+                                } else {
+                                    let custom_root = v["root"]
+                                        .as_str()
+                                        .map(str::trim)
+                                        .filter(|s| !s.is_empty());
+                                    if let Some(r) = custom_root {
+                                        std::path::PathBuf::from(r)
+                                    } else {
+                                        let guard = prog_lock.lock().unwrap();
+                                        if !guard.save_root.trim().is_empty() {
+                                            std::path::PathBuf::from(guard.save_root.trim())
+                                        } else {
+                                            let home = std::env::var_os("USERPROFILE")
+                                                .map(std::path::PathBuf::from)
+                                                .unwrap_or_else(|| std::path::PathBuf::from("C:\\"));
+                                            home.join("Saved Games").join("Falcom").join("Kai")
+                                        }
+                                    }
+                                };
+                                if !dir.exists() {
+                                    let _ = std::fs::create_dir_all(&dir);
+                                }
+                                let _ = std::process::Command::new("explorer.exe").arg(&dir).spawn();
+                                return Ok(json!({"ok":true,"path":dir.display().to_string()}));
+                            }
                             if route == "/api/open_guide" {
                                 let url = v["url"]
                                     .as_str()
@@ -684,7 +713,7 @@ fn main() {
     )
     .ok();
     let main_win = WindowBuilder::new()
-        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.1")
+        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.2")
         .with_window_icon(app_icon.clone())
         .with_inner_size(LogicalSize::new(1280.0, 820.0))
         .with_min_inner_size(LogicalSize::new(860.0, 560.0))
