@@ -39,15 +39,28 @@ A lightweight, standalone native Rust + WebView2 companion app and transparent i
 
 ### Optional Local Offline Guide Pack (`guide_pack.zip`)
 
-To make the Open Edition a **1:1 match** with a full offline embedded build using your own local walkthrough files (`KaiGlossary.html`, `glossary_stages.json`, `atlas.json`, and `glossary_assets/`), build a standardized `guide_pack.zip` with the included script:
+To make the Open Edition a **1:1 match** with a full offline embedded build using your own local walkthrough copy, use the included [**`build_guide_pack.py`**](build_guide_pack.py) script (also works directly from a clone of this repo):
 
-```bash
-python build_guide_pack.py --source . --output guide_pack.zip
-# Or install directly into %LOCALAPPDATA%\KaiGlossary\guide_pack.zip:
-python build_guide_pack.py --source . --install
-```
+1. **Method A — Browser-Saved Pages (Recommended, 100% offline / zero ban risk):**
+   Save the walkthrough pages you want in your browser (`Ctrl+S` → *Webpage, Complete*) into a folder (e.g. `./saved_pages`), then run:
+   ```bash
+   python build_guide_pack.py --from-saved-html ./saved_pages --install
+   ```
 
-Place `guide_pack.zip` in `%LOCALAPPDATA%\KaiGlossary\guide_pack.zip` or beside the executable and restart — `AssetStore` automatically overlays it at runtime with zero recompilation.
+2. **Method B — Polite Rate-Limited URL Fetch (Gentle mode):**
+   Strictly single-threaded, respects `robots.txt`, waits a randomized **3–6 second** delay between every request, caches pages locally in `.guide_cache/` so re-runs never re-hit the server, backs off automatically on `429`/`503`, and stops immediately if a CAPTCHA or bot check appears:
+   ```bash
+   python build_guide_pack.py --fetch-url https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough --install
+   ```
+
+3. **Method C — Existing Local Files (`KaiGlossary.html`, `glossary_stages.json`, `atlas.json`, `glossary_assets/`):**
+   ```bash
+   python build_guide_pack.py --source . --output guide_pack.zip
+   # Or install directly into %LOCALAPPDATA%\KaiGlossary\guide_pack.zip:
+   python build_guide_pack.py --source . --install
+   ```
+
+Place `guide_pack.zip` in `%LOCALAPPDATA%\KaiGlossary\guide_pack.zip` or beside `KaiGlossary_v2.10.1_GitHub_Standalone.exe` and restart — `AssetStore` automatically overlays it at runtime with zero recompilation.
 
 ---
 
