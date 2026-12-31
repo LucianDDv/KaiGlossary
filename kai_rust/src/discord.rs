@@ -8,6 +8,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// Default Discord Application Client ID ("The Legend Of Heroes: Trails Beyond The Horizon").
 pub const DEFAULT_CLIENT_ID: &str = "1428176936873492501";
+/// Official Steam cover art URL for Trails beyond the Horizon (App ID 3316940).
+pub const COVER_ART_URL: &str = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3316940/b0313637ada94f14979cf3712552feb50b6aa393/header.jpg?t=1793654761";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PresenceUpdate {
@@ -15,6 +17,7 @@ pub struct PresenceUpdate {
     pub client_id: String,
     pub details: String,
     pub state: String,
+    pub large_text: String,
 }
 
 pub struct DiscordRpc {
@@ -151,7 +154,11 @@ fn worker_loop(rx: Receiver<PresenceUpdate>) {
                     "activity": {
                         "details": u.details,
                         "state": u.state,
-                        "timestamps": { "start": started_at }
+                        "timestamps": { "start": started_at },
+                        "assets": {
+                            "large_image": COVER_ART_URL,
+                            "large_text": u.large_text
+                        }
                     }
                 },
                 "nonce": format!("kai-{nonce}")
