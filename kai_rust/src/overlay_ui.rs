@@ -385,7 +385,10 @@ function render(){
   PROG.stageIdx = Math.max(0, Math.min(STAGES.length - 1, PROG.stageIdx || 0));
   const st = STAGES[PROG.stageIdx];
   const hide = !!PROG.hideDone;
-  const manTodos = (st.todos || []).filter(t => !t.auto);
+  const showPlugins = !!opt().showPlugins;
+  const isPlugin = t => t?.cat === 'plugin' || String(t?.ty || '').toLowerCase().includes('arts plugin');
+  const visTodos = (st.todos || []).filter(t => showPlugins || !isPlugin(t));
+  const manTodos = visTodos.filter(t => !t.auto);
   const tDone = manTodos.filter(t => isDone(t.id)).length;
   const cDone = (st.chests || []).filter(c => isDone(c.id)).length;
   const qDone = (st.quests || []).filter(q => isDone(q.id)).length;
@@ -400,7 +403,7 @@ function render(){
 
   // Left
   let lh = '';
-  for (const it of (st.todos || [])){
+  for (const it of visTodos){
     const autoHit = isAutoDone(it, PROG.stageIdx);
     const done = autoHit || isDone(it.id);
     if (hide && done) continue;
