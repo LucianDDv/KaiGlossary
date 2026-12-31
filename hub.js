@@ -258,7 +258,7 @@ function draw(){
  }else if(currentTab==='history'){
   html=(PROG.history||[]).map(x=>`<article><small>${timeText(x.at)} · ${esc(x.slot)} · ${esc(x.code)}</small><strong>${esc(x.location)}</strong>${x.mira} Mira · ${groups()[1]} ${x.chests} · ${groups()[3]} ${x.foes} · ${tr('Блюда','Food')} ${x.food}${x.fish!=null?' · '+tr('Рыба','Fish')+' '+x.fish+'/28'+(x.fishA!=null?' (A: '+x.fishA+'/28)':''):''} · ${groups()[2]} ${x.quests}</article>`).join('');
  }else if(currentTab==='profiles'){
-  html=`<h3>${tr('Текущий профиль','Active profile')} · ${esc(PROG.profile)}</h3><p>${tr('В новом профиле синхронизация выключена. Выберите слот и включите интервал в настройках.','Sync starts off. Select a slot and enable an interval in Settings.')}</p>${command('settings',tr('Слот, импорт и экспорт','Slot, import & export'))}<h3>${tr('Новое прохождение','New run')}</h3><input id="newName" maxlength="36" placeholder="${tr('Название','Name')}"> ${check('ng','NG+',false)} ${command('create',tr('Создать','Create'),true)}`;
+  html=`<h3>${tr('Текущий профиль','Active profile')} · ${esc(PROG.profile)}</h3><p>${tr('В новом профиле синхронизация выключена. Выберите слот и включите интервал в настройках.','Sync starts off. Select a slot and enable an interval in Settings.')}</p><div class="set-btns">${command('settings',tr('Слот, импорт и экспорт','Slot, import & export'))} ${command('openProfilesFolder',tr('📂 Открыть папку профилей','📂 Open Profiles Folder'))}</div><h3>${tr('Новое прохождение','New run')}</h3><input id="newName" maxlength="36" placeholder="${tr('Название','Name')}"> ${check('ng','NG+',false)} ${command('create',tr('Создать','Create'),true)}`;
   for(const [name,q] of Object.entries(PROG.profiles||{}))html+=`<div class="entry"><b>◈</b><div><strong>${esc(name)} ${q.ngPlus?'NG+':''}</strong>${esc(q.slot||q.lastSyncSlot||'—')}</div><button class="action" data-profile="${esc(name)}">${tr('Открыть','Switch')}</button></div>`;
  }else if(currentTab==='settings'){
   const m=Number(PROG.syncIntervalMin??10),opPct=Math.round(Math.max(0,Math.min(1,PROG.opacity??0.92))*100);
@@ -311,7 +311,7 @@ function draw(){
   </div>
 
   <div class="set-sec"><h3>${tr('Резервные копии','Backup & Data')}</h3>
-  <div class="set-btns">${command('exportJson',tr('Экспорт JSON','Export JSON'))} <label class="action">${tr('Импорт JSON','Import JSON')}<input hidden type="file" id="uImport" accept=".json"></label> ${command('openDataFolder',tr('📂 Папка данных','📂 Open Data Folder'))}</div>
+  <div class="set-btns">${command('exportJson',tr('Экспорт JSON','Export JSON'))} <label class="action">${tr('Импорт JSON','Import JSON')}<input hidden type="file" id="uImport" accept=".json"></label> ${command('openProfilesFolder',tr('📂 Папка профилей','📂 Open Profiles Folder'))} ${command('openDataFolder',tr('📂 Папка данных','📂 Open Data Folder'))}</div>
   </div>
 
   <div class="set-btns">${command('saveSettings',tr('Сохранить и применить','Save & Apply'),true)}</div>`;
@@ -325,7 +325,7 @@ function draw(){
   <h3>${tr('Добавить противника','Add enemy')}</h3><input id="enemyName" placeholder="Name" maxlength="120"> <input type="number" id="enemyId" placeholder="ID" min="0" max="1023"> ${command('addEnemy','+')}
   <h3>${tr('Привязать код карты к этапу','Map code override')}</h3><input id="locCode" maxlength="16" value="${esc(PROG.snapshot?.location_code||'')}"> ${command('setLoc',tr('Связать','Link'))} ${command('unlink',tr('Отвязать','Unlink'))}`;
  }else{
-  html=`<article>Windows x64 · KaiGlossary 2.10.2 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
+  html=`<article>Windows x64 · KaiGlossary 2.10.3 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
   Promise.all([fetch('/api/log').then(r=>r.json()),fetch('/api/hotkey_status').then(r=>r.json())]).then(([log,hk])=>setText('logText',[hk.warning,...log].filter(Boolean).join('\n')||'OK'));
  }
  if(['items','overview'].includes(currentTab)&&catalog.hints[PROG.stageIdx])html='<article>⚑ '+esc(tr(...catalog.hints[PROG.stageIdx]))+'</article>'+html;
@@ -397,6 +397,7 @@ $('hub').onclick=async e=>{
  if(c==='syncIntP'){PROG.syncIntervalMin=Math.min(120,(PROG.syncIntervalMin??10)+1);scheduleAutoSync();queueSave();draw();return}
  if(c==='scanSlots'){await refreshSlotList(v('uRoot'));showToast(tr('Список слотов обновлён','Slots refreshed'));return}
  if(c==='openSaveFolder'){await post('open_folder',{kind:'save',root:v('uRoot')});return}
+ if(c==='openProfilesFolder'){await post('open_folder',{kind:'profiles'});return}
  if(c==='openDataFolder'){await post('open_folder',{kind:'data'});return}
  if(c==='syncNow'){await doSync(true);draw();return}
  if(c==='unmuteAuto'){await flush();PROG=(await post('restore_auto')).prog;render();draw();showToast(tr('Автоотметки восстановлены','Automatic marks restored'));return}
