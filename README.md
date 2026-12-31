@@ -8,6 +8,16 @@ A lightweight (~2 MB), standalone native Rust + WebView2 companion app and trans
 
 ---
 
+## Screenshots
+
+![In-Game Modular HUD Overlay](screenshots/01_hud_overlay.png)
+
+| Glossary & Search | Save Sync & Settings |
+| :---: | :---: |
+| ![Glossary View](screenshots/02_glossary.png) | ![Settings View](screenshots/03_settings.png) |
+
+---
+
 ## Features
 
 - **Real-Time Read-Only Save Sync (`user.dat`)**
