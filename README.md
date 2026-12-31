@@ -1,6 +1,6 @@
-# KaiGlossary — *Kai no Kiseki* Companion & Modular HUD Overlay
+# KaiGlossary — *Trails beyond the Horizon* Companion & Modular HUD Overlay
 
-A lightweight (~2 MB), standalone native Rust + WebView2 companion app and transparent in-game HUD overlay for ***The Legend of Heroes: Kai no Kiseki — Farewell, O Zemuria*** (*Trails beyond the Horizon*), featuring real-time read-only `user.dat` save synchronization, chapter-by-chapter completion checklists, 28/28 Fish + Rank A tracking, trophy progress, and a built-in Walkthrough URL Reader.
+A lightweight (~2 MB), standalone native Rust + WebView2 companion app and transparent in-game HUD overlay for ***The Legend of Heroes: Trails beyond the Horizon***, featuring real-time read-only `user.dat` save synchronization, chapter-by-chapter completion checklists, 28/28 Fish + Rank A tracking, trophy progress, and a built-in Walkthrough URL Reader.
 
 > **AI Disclosure:** This project was **100% written with AI** (**Antigravity** / Google DeepMind), directed and tested by [LucianDDv](https://github.com/LucianDDv).
 >
@@ -30,7 +30,7 @@ A lightweight (~2 MB), standalone native Rust + WebView2 companion app and trans
   - **`F10`**: Show or hide the HUD overlay instantly.
   - **Per-Segment Fish Panel**: Pins fish catchable in the current chapter at the top with area & fishing spot names, max rank tags, caught checkboxes, and gold **Rank A** checkboxes.
 - **Built-in Walkthrough URL Reader**
-  - Paste any walkthrough's main page URL (such as the Neoseeker *Kai no Kiseki* walkthrough) to open it in a dedicated native WebView2 reader window alongside the HUD overlay.
+  - Paste any walkthrough's main page URL (such as the Neoseeker *Trails beyond the Horizon* walkthrough) to open it in a dedicated native WebView2 reader window alongside the HUD overlay.
   - Remembers your saved walkthrough URL across sessions.
 - **Multi-Profile & Portable / AppData Support**
   - Choose between **AppData** (`%LOCALAPPDATA%\KaiGlossary\`) or **Portable** (beside the `.exe`) storage on first launch.
@@ -44,7 +44,7 @@ A lightweight (~2 MB), standalone native Rust + WebView2 companion app and trans
 
 1. Download **`KaiGlossary_v1.0.0_GitHub_Standalone.exe`** from [Releases](https://github.com/LucianDDv/KaiGlossary/releases).
 2. Run it and choose **AppData** or **Portable** storage on first launch.
-3. Paste any walkthrough URL (e.g., Neoseeker's *Kai no Kiseki* walkthrough) and click **Open Walkthrough**, then click **Sync Save** and **Overlay Mode** while playing in borderless windowed mode.
+3. Paste any walkthrough URL (e.g., Neoseeker's *Trails beyond the Horizon* walkthrough) and click **Open Walkthrough**, then click **Sync Save** and **Overlay Mode** while playing in borderless windowed mode.
 
 ### Optional: Offline Guide Pack (`guide_pack.zip`)
 
@@ -79,4 +79,4 @@ The script packs the copyright-clean open assets, runs the Rust unit & regressio
 - **AI Agent:** Built 100% with **Antigravity** (Google DeepMind).
 - **Project Direction & Testing:** [LucianDDv](https://github.com/LucianDDv).
 - **Recommended Walkthrough Authors:** **BlazingMeat** & **Zoelius** on [Neoseeker](https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough).
-- *The Legend of Heroes: Kai no Kiseki* / *Trails beyond the Horizon* and all related trademarks are the property of **Nihon Falcom Corporation**. This is an unofficial, non-commercial fan companion tool.
+- *The Legend of Heroes: Trails beyond the Horizon* and all related trademarks are the property of **Nihon Falcom Corporation**. This is an unofficial, non-commercial fan companion tool.
