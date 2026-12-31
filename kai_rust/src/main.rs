@@ -487,7 +487,12 @@ fn start_http_server(
                             }
                             if route == "/api/open_folder" {
                                 let kind = v["kind"].as_str().unwrap_or("save");
-                                let dir = if kind == "data" {
+                                let dir = if kind == "profiles" {
+                                    progress::progress_path()
+                                        .parent()
+                                        .map(|p| p.to_path_buf())
+                                        .unwrap_or_else(progress::app_data_dir)
+                                } else if kind == "data" {
                                     progress::app_data_dir()
                                 } else {
                                     let custom_root = v["root"]
@@ -713,7 +718,7 @@ fn main() {
     )
     .ok();
     let main_win = WindowBuilder::new()
-        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.2")
+        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.3")
         .with_window_icon(app_icon.clone())
         .with_inner_size(LogicalSize::new(1280.0, 820.0))
         .with_min_inner_size(LogicalSize::new(860.0, 560.0))
