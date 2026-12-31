@@ -32,36 +32,23 @@ A lightweight (~2 MB), standalone native Rust + WebView2 companion app and trans
 
 ## Quick Start
 
-1. Download the latest **`KaiGlossary_v*_GitHub_Standalone.exe`** from [Releases](https://github.com/LucianDDv/KaiGlossary/releases).
-2. Run the executable and choose **AppData** or **Portable** storage on first launch.
-3. Paste the main walkthrough URL (for example, Neoseeker's *Kai no Kiseki* walkthrough) and click **Open Walkthrough** to read it in the built-in reader.
-4. Click **Sync Save** to load progress from your newest `user.dat`, then click **Overlay Mode** while playing in borderless windowed mode.
+1. Download **`KaiGlossary_v1.0.0_GitHub_Standalone.exe`** from [Releases](https://github.com/LucianDDv/KaiGlossary/releases).
+2. Run it and choose **AppData** or **Portable** storage on first launch.
+3. Paste any walkthrough URL (e.g., Neoseeker's *Kai no Kiseki* walkthrough) and click **Open Walkthrough**, then click **Sync Save** and **Overlay Mode** while playing in borderless windowed mode.
 
-### Optional Local Offline Guide Pack (`guide_pack.zip`)
+### Optional: Offline Guide Pack (`guide_pack.zip`)
 
-To make the Open Edition a **1:1 match** with a full offline embedded build using your own local walkthrough copy, use the included [**`build_guide_pack.py`**](build_guide_pack.py) script:
+Want the walkthrough available **offline** inside the app? Just follow 3 steps using [**`build_guide_pack.py`**](build_guide_pack.py) (requires Python 3.10+):
 
-1. **Method A — Browser-Saved Pages (Recommended, 100% offline / zero ban risk):**
-   Save the walkthrough pages you want in your browser (`Ctrl+S` → *Webpage, Complete*) into a folder (e.g. `./saved_pages`), then run:
+1. Open the walkthrough pages you want in your browser and save each one with **`Ctrl+S` → Webpage, Complete** into a folder named `saved_pages` inside this repo folder.
+2. Run one command:
    ```bash
    python build_guide_pack.py --from-saved-html ./saved_pages --install
    ```
-   Local images from browser `*_files/` subfolders are automatically copied into `glossary_assets/` inside `guide_pack.zip` so screenshots and maps render offline.
+   This packs your saved pages and their images into `%LOCALAPPDATA%\KaiGlossary\guide_pack.zip` automatically. *(For Portable mode, use `--output guide_pack.zip` and place `guide_pack.zip` next to the `.exe`.)*
+3. Restart `KaiGlossary` — your offline walkthrough loads automatically.
 
-2. **Method B — Polite Rate-Limited URL Fetch (Gentle mode):**
-   Strictly single-threaded, respects `robots.txt`, waits a randomized **3–6 second** delay between requests, caches pages locally in `.guide_cache/` so re-runs never re-hit the server, backs off automatically on `429`/`503`, and stops immediately if a CAPTCHA or bot check appears. *(Note: Cloudflare/anti-bot-protected sites such as Neoseeker return HTTP 403 to automated HTTP clients — for those sites, use **Method A** or the built-in **Walkthrough URL Reader**.)*
-   ```bash
-   python build_guide_pack.py --fetch-url https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough --install
-   ```
-
-3. **Method C — Existing Local Files (`KaiGlossary.html`, `glossary_stages.json`, `atlas.json`, `glossary_assets/`):**
-   ```bash
-   python build_guide_pack.py --source . --output guide_pack.zip
-   # Or install directly into %LOCALAPPDATA%\KaiGlossary\guide_pack.zip:
-   python build_guide_pack.py --source . --install
-   ```
-
-Place `guide_pack.zip` in `%LOCALAPPDATA%\KaiGlossary\guide_pack.zip` or beside the executable and restart — `AssetStore` overlays it automatically at runtime with zero recompilation.
+> *(Advanced: `--source .` packs an existing `KaiGlossary.html` + `glossary_assets/` folder; `--fetch-url <url>` politely fetches unprotected pages with a 3–6s delay, though Cloudflare-protected sites like Neoseeker block automated requests with HTTP 403 — use `Ctrl+S` above for those.)*
 
 ---
 
