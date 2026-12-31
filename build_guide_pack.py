@@ -175,14 +175,19 @@ def polite_fetch_pages(
     return cache_dir
 
 
-def compile_saved_html_bundle(saved_dir: Path, out_html: Path) -> int:
-    """Compile a folder of browser-saved or cached HTML walkthrough pages into a single offline KaiGlossary.html."""
+def compile_saved_html_bundle(saved_dir: Path, out_html: Path, assets_out_dir: Path | None = None) -> int:
+    """Compile a folder of browser-saved or cached HTML walkthrough pages into a single offline KaiGlossary.html.
+    Also copies local images from browser `*_files/` subfolders into `assets_out_dir` (glossary_assets/)
+    and rewrites their `src=` links so saved screenshots and maps display offline."""
     html_files = sorted(
         p for p in saved_dir.rglob("*")
         if p.is_file() and p.suffix.lower() in (".html", ".htm")
     )
     if not html_files:
         raise FileNotFoundError(f"No .html/.htm files found in {saved_dir}")
+
+    if assets_out_dir is not None:
+        assets_out_dir.mkdir(parents=True, exist_ok=True)
 
     pages = []
     for idx, p in enumerate(html_files):
@@ -192,6 +197,23 @@ def compile_saved_html_bundle(saved_dir: Path, out_html: Path) -> int:
         bm = re.search(r"<body[^>]*>(.*?)</body>", raw, re.S | re.I)
         body = bm.group(1) if bm else raw
         body = re.sub(r"<script\b[^>]*>.*?</script>", "", body, flags=re.S | re.I)
+
+        if assets_out_dir is not None:
+            def _rewrite_img(m: re.Match) -> str:
+                quote, src = m.group(1), m.group(2)
+                if src.startswith(("http://", "https://", "data:", "/")):
+                    return m.group(0)
+                rel_path = urllib.parse.unquote(src.split("?", 1)[0].split("#", 1)[0])
+                cand = (p.parent / rel_path).resolve()
+                if cand.is_file() and cand.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"):
+                    digest = hashlib.sha256(cand.read_bytes()).hexdigest()[:14] + cand.suffix.lower()
+                    dst = assets_out_dir / digest
+                    if not dst.exists():
+                        dst.write_bytes(cand.read_bytes())
+                    return f'src={quote}glossary_assets/{digest}{quote}'
+                return m.group(0)
+            body = re.sub(r'src=(["\'])([^"\']+)\1', _rewrite_img, body, flags=re.I)
+
         pages.append({"id": f"local/{idx}", "title": title, "html": body})
 
     pages_json = json.dumps(pages, ensure_ascii=False).replace("</", "<\\/")
@@ -327,10 +349,10 @@ def main() -> None:
     if args.fetch_url:
         cache_dir = source_dir / ".guide_cache"
         polite_fetch_pages(args.fetch_url, cache_dir, delay_min=args.delay_min, delay_max=args.delay_max, max_pages=args.max_pages)
-        count = compile_saved_html_bundle(cache_dir, source_dir / "KaiGlossary.html")
+        count = compile_saved_html_bundle(cache_dir, source_dir / "KaiGlossary.html", source_dir / OPTIONAL_ASSETS_DIR)
         print(f"[guide_pack] Compiled {count} cached pages into {source_dir / 'KaiGlossary.html'}")
     elif args.from_saved_html:
-        count = compile_saved_html_bundle(args.from_saved_html.resolve(), source_dir / "KaiGlossary.html")
+        count = compile_saved_html_bundle(args.from_saved_html.resolve(), source_dir / "KaiGlossary.html", source_dir / OPTIONAL_ASSETS_DIR)
         print(f"[guide_pack] Compiled {count} browser-saved pages into {source_dir / 'KaiGlossary.html'}")
 
     out = args.output
