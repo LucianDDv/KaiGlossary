@@ -53,11 +53,17 @@ def clean_atlas(raw_atlas: dict) -> dict:
 
 
 def build_open_assets(dest: Path):
-    stages = clean_stages(json.loads((ROOT / "glossary_stages.json").read_text("utf-8")))
+    stages_src = ROOT / "glossary_stages.json"
+    if not stages_src.is_file():
+        stages_src = ROOT / "glossary_stages_open.json"
+    stages = clean_stages(json.loads(stages_src.read_text("utf-8")))
     clean_stages_bytes = json.dumps(stages, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     (ROOT / "glossary_stages_open.json").write_bytes(clean_stages_bytes)
 
-    atlas = clean_atlas(json.loads((ROOT / "atlas.json").read_text("utf-8")))
+    atlas_src = ROOT / "atlas.json"
+    if not atlas_src.is_file():
+        atlas_src = ROOT / "atlas_open.json"
+    atlas = clean_atlas(json.loads(atlas_src.read_text("utf-8")))
     clean_atlas_bytes = json.dumps(atlas, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     (ROOT / "atlas_open.json").write_bytes(clean_atlas_bytes)
 
