@@ -37,9 +37,17 @@ A lightweight, standalone native Rust + WebView2 companion app and transparent i
 3. Paste the main walkthrough URL (e.g., Neoseeker's *Kai no Kiseki* Walkthrough) and click **Open Walkthrough** to read it in the built-in reader.
 4. Click **Sync Save** to load progress from your newest `user.dat`, and click **Overlay Mode** while playing in borderless windowed mode.
 
-### Optional Local Offline Guide Pack
+### Optional Local Offline Guide Pack (`guide_pack.zip`)
 
-If you maintain your own personal offline `guide_pack.zip` (containing `KaiGlossary.html.gz`, `glossary_stages.json`, `atlas.json`, and `glossary_assets/*`), place it in `%LOCALAPPDATA%\KaiGlossary\guide_pack.zip` or beside the executable and restart — the app will load it automatically at runtime.
+To make the Open Edition a **1:1 match** with a full offline embedded build using your own local walkthrough files (`KaiGlossary.html`, `glossary_stages.json`, `atlas.json`, and `glossary_assets/`), build a standardized `guide_pack.zip` with the included script:
+
+```bash
+python build_guide_pack.py --source . --output guide_pack.zip
+# Or install directly into %LOCALAPPDATA%\KaiGlossary\guide_pack.zip:
+python build_guide_pack.py --source . --install
+```
+
+Place `guide_pack.zip` in `%LOCALAPPDATA%\KaiGlossary\guide_pack.zip` or beside the executable and restart — `AssetStore` automatically overlays it at runtime with zero recompilation.
 
 ---
 
