@@ -325,7 +325,7 @@ function draw(){
   <h3>${tr('Добавить противника','Add enemy')}</h3><input id="enemyName" placeholder="Name" maxlength="120"> <input type="number" id="enemyId" placeholder="ID" min="0" max="1023"> ${command('addEnemy','+')}
   <h3>${tr('Привязать код карты к этапу','Map code override')}</h3><input id="locCode" maxlength="16" value="${esc(PROG.snapshot?.location_code||'')}"> ${command('setLoc',tr('Связать','Link'))} ${command('unlink',tr('Отвязать','Unlink'))}`;
  }else{
-  html=`<article>Windows x64 · KaiGlossary 2.10.0 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
+  html=`<article>Windows x64 · KaiGlossary 2.10.1 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
   Promise.all([fetch('/api/log').then(r=>r.json()),fetch('/api/hotkey_status').then(r=>r.json())]).then(([log,hk])=>setText('logText',[hk.warning,...log].filter(Boolean).join('\n')||'OK'));
  }
  if(['items','overview'].includes(currentTab)&&catalog.hints[PROG.stageIdx])html='<article>⚑ '+esc(tr(...catalog.hints[PROG.stageIdx]))+'</article>'+html;
