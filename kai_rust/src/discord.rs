@@ -6,8 +6,8 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-/// Default Discord Application Client ID (can be overridden in Settings -> Discord App ID).
-pub const DEFAULT_CLIENT_ID: &str = "1322645882127646750";
+/// Default Discord Application Client ID ("The Legend Of Heroes: Trails Beyond The Horizon").
+pub const DEFAULT_CLIENT_ID: &str = "1428176936873492501";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PresenceUpdate {
@@ -75,7 +75,10 @@ fn handshake(client_id: &str) -> Option<File> {
     };
     let hello = json!({ "v": 1, "client_id": cid }).to_string();
     send_frame(&mut pipe, 0, &hello).ok()?;
-    let _ = read_frame(&mut pipe).ok()?;
+    let (op, _) = read_frame(&mut pipe).ok()?;
+    if op != 1 {
+        return None;
+    }
     Some(pipe)
 }
 
