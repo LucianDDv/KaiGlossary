@@ -1,0 +1,28 @@
+# Rust build outputs
+/kai_rust/target/
+/kai_rust/assets.zip
+/kai_rust/assets.personal.bak
+/kai_rust/xwin_sdk/
+*.pdb
+
+# Release & backup artifacts
+/dist/
+/backups/
+*.exe
+*.zip
+
+# Local user data & saves
+/WebView2/
+/saves/
+/profiles/
+progress*.json
+storage_mode.txt
+*.dat
+*.lock
+
+# Copyrighted third-party walkthrough files (never commit)
+KaiGlossary.html
+glossary_stages.json
+atlas.json
+/glossary_assets/
+guide_pack.zip

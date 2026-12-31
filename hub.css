@@ -1,0 +1,66 @@
+#panel-top{height:auto;min-height:44px;z-index:90;flex-wrap:wrap;justify-content:center;max-width:98vw;overflow:visible}
+#panel-top .btn{min-height:24px}
+#btnHub{background:#75e7c4;color:#082c35;border:none}
+#lblStage{max-width:27vw;text-overflow:ellipsis;overflow:hidden}
+body[data-mode=mini] .panel:not(#panel-top),body[data-mode=mini] #pills,body[data-mode=mini] #lblMode,body[data-mode=compact] #panel-bot,body[data-mode=compact] #panel-exchange,body[data-mode=compact] #panel-trophy,body[data-mode=compact] #panel-fish,body[data-mode=compact] #pills{display:none!important}
+body[data-mode=mini] #panel-top{width:max-content!important;max-width:98vw}
+#hub{color:#eaf2fc;background:#101924;border:1px solid #405065;border-radius:16px;padding:0;width:min(940px,94vw);height:min(685px,92vh);box-shadow:0 20px 90px #000b;font:14px/1.45 'Segoe UI',sans-serif;color-scheme:dark;overflow:hidden}
+#hub[open]{display:grid;grid-template-columns:182px 1fr}
+#hub::backdrop{background:#030b14aa}
+#hub aside{background:#0b131e;padding:22px 12px;overflow:auto;border-right:1px solid #273547}
+#hub aside>b{display:block;color:#83efd0;font-size:17px;padding:3px 12px}
+#journalName{display:block;padding:0 12px 18px;font-size:12px;overflow-wrap:anywhere}
+#hub main{min-width:0;min-height:0;display:flex;flex-direction:column;padding:22px 24px}
+#hub header,#journalTools,#mapTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#hub h2{margin:0 auto 0 0;font-size:22px}
+#hub h3{margin:18px 0 9px}
+#hub p{margin:5px 0;color:#aabed2}
+#hub .action,#mapModal .action,#hub input,#hub textarea,#hub select,#mapModal select{border:1px solid #35495e;background:#1a293a;color:#d9ebff;font:inherit;border-radius:7px;padding:7px 10px;max-width:100%;min-width:0}
+#hub input[type=checkbox]{accent-color:#70dfbe;width:17px;height:17px;flex-shrink:0}
+#hub .action,#mapModal .action,#hub .line{cursor:pointer}
+#hub .action:hover,#mapModal .action:hover,#hub .line:hover{background:#304458}
+#journalNav .action{display:block;width:100%;margin:3px 0;text-align:left;border:0;background:transparent;padding:9px 12px}
+#hub .action.solid{background:#79e5c4;color:#0c2430;font-weight:650}
+#journalNav .solid{background:#163f42!important;color:#9cf3d9!important}
+#journalTools{margin:14px 0 8px}#journalTools select{max-width:48%}
+#journalBody{overflow:auto;min-height:0;flex:1;padding-right:6px;scrollbar-color:#304458 transparent}
+#hub .summary{padding:18px 20px;background:linear-gradient(110deg,#163d46,#162639);border:1px solid #285460}
+#hub article,#hub .summary,#hub .entry,#hub .line{border-radius:10px;margin-bottom:8px}
+#hub article{padding:12px 14px;background:#1a2838;overflow-wrap:anywhere}
+#hub .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#hub .stats article{margin:0}
+#hub article b,#hub strong{display:block;color:#eff8ff}
+#hub article b{font-size:20px;margin-top:3px}
+#hub em,#hub small{font-size:12px;font-style:normal;color:#a0b6cf}
+#hub .line,#hub .entry{display:grid;align-items:center;gap:12px;background:#162434;border:0;padding:11px;width:100%;color:#aac0d7;text-align:left;font:inherit;grid-template-columns:1.75fr 1fr auto;overflow-wrap:anywhere}
+#hub .entry{grid-template-columns:24px 1fr auto}
+#hub progress{width:100%;height:6px;accent-color:#6ce4c2}
+#hub .gridForm{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#hub .switch{display:inline-flex;align-items:center;gap:6px}#notice{color:#ffd47c}
+#logText{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#mapView{height:60vh;width:84vw;background:#09121e;overflow:hidden;position:relative;touch-action:none;cursor:grab}
+#mapPlane,#mzImg,#pinLayer{position:absolute}#mzImg,#pinLayer{width:100%;height:100%;inset:0;pointer-events:none}
+#mapTools{margin:6px 0}#mapTools select{max-width:22vw}#pinLabel{width:115px}#pinInfo{margin:6px 0;max-width:82vw;min-height:28px}
+.pin{pointer-events:auto;font:bold 10px 'Segoe UI';position:absolute;transform:translate(-50%,-50%);border:1px solid white;color:#0c1622;border-radius:50%;background:#c59bff;min-width:19px;height:20px;padding:0 3px;box-shadow:0 0 0 2px #122033a0;cursor:pointer}
+.pin.chests{background:#ffc652}.pin.enemies{background:#ff8585}.pin.shop{background:#ff9e54}.pin.quests{background:#76cfff}.pin.done{background:#65efbc}
+.pin:hover{transform:translate(-50%,-50%) scale(1.35);z-index:1}
+@media(max-width:1050px){#lblMode,#pills{display:none!important}#hub[open]{grid-template-columns:145px 1fr}#hub main{padding:14px}}
+
+.embedded .panel{display:none!important}
+#hub details.prog-block{background:#162434;border:1px solid #24364a;border-radius:10px;margin-bottom:8px;overflow:hidden}
+#hub details.prog-block>summary{list-style:none;cursor:pointer}
+#hub details.prog-block>summary::-webkit-details-marker{display:none}
+#hub details.prog-block>summary.line{margin:0;border-radius:0;background:transparent}
+#hub details.prog-block>summary.line strong::before{content:'▸ ';color:#79e5c4;display:inline-block;width:14px}
+#hub details.prog-block[open]>summary.line strong::before{content:'▾ '}
+#hub .prog-inner{padding:8px 12px 12px;border-top:1px solid #24364a;background:#101c2a}
+#hub .group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;margin-bottom:8px}
+#hub .group-pill{display:flex;flex-direction:column;gap:3px;padding:7px 10px;border-radius:8px;border:1px solid #26394e;background:#182637;color:#d9ebff;text-align:left;cursor:pointer;font:inherit}
+#hub .group-pill:hover{background:#23374d;border-color:#5aa9ff}
+#hub .group-pill .gp-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+#hub .group-pill .gp-cnt{font-weight:700;color:#83efd0;white-space:nowrap}
+#hub .group-pill.done .gp-cnt{color:#5ad4a0}
+#hub .set-sec{background:#152232;border:1px solid #25364a;border-radius:10px;padding:12px 14px;margin-bottom:10px}
+#hub .set-sec h3{margin:0 0 10px;color:#83efd0;font-size:15px}
+#hub .set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0}
+#hub .set-btns{display:flex;gap:5px;flex-wrap:wrap;align-items:center}

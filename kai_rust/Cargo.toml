@@ -1,0 +1,31 @@
+[package]
+name = "kai_glossary"
+version = "2.10.0"
+edition = "2021"
+description = "Kai no Kiseki Offline Glossary, Modular In-Game Overlay & Live Save Sync (Native Rust)"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ruzstd = "0.7"
+tiny_http = "0.12"
+tao = "0.34"
+wry = "0.53"
+zip = { version = "2", default-features = false }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+
+[workspace]
+

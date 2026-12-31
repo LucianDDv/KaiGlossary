@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kai no Kiseki — Companion &amp; HUD Overlay</title>
+<style>
+:root{--bg:#0b101b;--card:#121a2b;--border:#23314d;--text:#e6edf7;--muted:#8fa3c4;--accent:#38bdf8;--gold:#f59e0b;--green:#34d399}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#0e1524;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px;color:#fff;margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand span{font-size:11px;padding:2px 7px;border-radius:999px;background:#1e293b;color:var(--accent);border:1px solid #2b4368}
+select,button,input{font:inherit}
+.topbtn,select{background:#162033;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+.topbtn:hover,select:hover{border-color:var(--accent)}
+.topbtn.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff;font-weight:600}
+main{max-width:980px;width:100%;margin:22px auto;padding:0 18px 28px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.card h2{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+.sub{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.5}
+.url-row{display:flex;gap:8px;flex-wrap:wrap}
+.url-row input{flex:1;min-width:260px;background:#0b1220;color:#fff;border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px}
+.url-row input:focus{outline:none;border-color:var(--accent)}
+.btn{background:#1b2942;color:#fff;border:1px solid var(--border);border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.accent{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;padding:5px 10px;border-radius:999px;background:#0f172a;border:1px solid var(--border);color:var(--muted);cursor:pointer}
+.chip:hover{color:#fff;border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px}
+.stat{background:#0d1424;border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:18px;font-weight:700;margin-top:4px;color:#fff}
+.stat .v.gold{color:var(--gold)}
+.stat .v.green{color:var(--green)}
+.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+.status.ok{color:var(--green)}
+.status.err{color:#f87171}
+.credits{font-size:12px;color:var(--muted);line-height:1.6}
+.credits strong{color:#cbd5e1}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Kai no Kiseki Companion <span>Open Edition</span></div>
+  <select id="hudStageSelect" title="Current Game Chapter"></select>
+  <button class="topbtn" id="btnProfile">👤 Main</button>
+  <button class="topbtn" id="btnSync">🔄 Sync Save</button>
+  <button class="topbtn" id="btnAtlas">🗺 Map</button>
+  <button class="topbtn" id="btnSettings">⚙ Settings</button>
+  <button class="topbtn primary" id="btnOverlay">🎯 Overlay Mode</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>📖 Load Walkthrough from URL</h2>
+    <p class="sub">
+      To respect walkthrough authors' copyright, this open-source build does not bundle walkthrough text or screenshots.
+      Paste the main walkthrough page URL below to open it directly inside the built-in Walkthrough Reader while using the live HUD Overlay and Save Sync.
+    </p>
+    <div class="url-row">
+      <input id="guideUrlInput" type="url" placeholder="https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough" />
+      <button class="btn accent" id="btnOpenGuide">Open Walkthrough</button>
+    </div>
+    <div class="chips">
+      <button class="chip" data-url="https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough">Neoseeker Walkthrough (BlazingMeat &amp; Zoelius)</button>
+      <button class="chip" data-url="https://kiseki.fandom.com/wiki/The_Legend_of_Heroes:_Kai_no_Kiseki_-Farewell,_O_Zemuria-">Kiseki Wiki — Kai no Kiseki</button>
+    </div>
+    <div class="status" id="guideStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>🎮 Live Save Sync &amp; Modular HUD Overlay</h2>
+    <p class="sub" id="syncSummary">Click <strong>Sync Save</strong> to read your newest <code>user.dat</code> automatically, or launch the borderless in-game HUD Overlay (<strong>F9</strong> click-through lock, <strong>F10</strong> show/hide).</p>
+    <div class="stats">
+      <div class="stat"><div class="k">Chests</div><div class="v" id="stChests">0 / 187</div></div>
+      <div class="stat"><div class="k">Enemies</div><div class="v" id="stFoes">0 / 336</div></div>
+      <div class="stat"><div class="k">Fish Caught</div><div class="v" id="stFish">0 / 28</div></div>
+      <div class="stat"><div class="k">Fish Rank A</div><div class="v gold" id="stFishA">0 / 28</div></div>
+      <div class="stat"><div class="k">Gourmet</div><div class="v green" id="stFood">0</div></div>
+      <div class="stat"><div class="k">Quests</div><div class="v" id="stQuests">0</div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn accent" id="btnLaunchOverlay">🎯 Launch In-Game HUD Overlay</button>
+      <button class="btn" id="btnOpenJournal">📋 Open Progress &amp; Trophies</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📦 Optional Local Guide Pack &amp; Attribution</h2>
+    <p class="credits" id="packInfo">
+      No local <code>guide_pack.zip</code> detected (running in lightweight Open Edition mode).
+      If you create your own personal offline pack, place <code>guide_pack.zip</code> in <code>%LOCALAPPDATA%\KaiGlossary\</code> or beside this executable and restart.
+    </p>
+    <p class="credits" style="margin-top:8px">
+      <strong>Walkthrough Credits:</strong> Recommended walkthrough by <strong>BlazingMeat</strong> &amp; <strong>Zoelius</strong> on Neoseeker.
+      All game trademarks belong to Nihon Falcom Corporation.
+    </p>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let STAGES=[], PROG={};
+
+function openHub(tab='overview'){
+  if($('embeddedHub')) return;
+  const f=document.createElement('iframe');
+  f.id='embeddedHub';
+  f.src='/overlay.html?journal=1&tab='+encodeURIComponent(tab);
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#07101aa8';
+  document.body.appendChild(f);
+}
+
+window.addEventListener('message',ev=>{
+  if(ev.data==='journal-close'||(ev.data&&ev.data.type==='closeHub')){
+    const f=$('embeddedHub'); if(f) f.remove();
+    loadProgress();
+  }
+});
+
+async function loadStages(){
+  const r=await fetch('/glossary_stages.json');
+  STAGES=await r.json();
+  const sel=$('hudStageSelect');
+  sel.innerHTML=STAGES.map((s,i)=>`<option value="${i}">${s.label}</option>`).join('');
+}
+
+function renderStats(p){
+  PROG=p||{};
+  if($('btnProfile')) $('btnProfile').textContent='👤 '+(p.profile||'Main')+(p.ngPlus?' · NG+':'');
+  if($('hudStageSelect') && typeof p.stageIdx==='number') $('hudStageSelect').value=String(p.stageIdx);
+  const snap=p.snapshot||{};
+  const isDone=id=>p.checked&&Object.prototype.hasOwnProperty.call(p.checked,id)?!!p.checked[id]:!!(p.autoChecked&&p.autoChecked[id]);
+  const fishIds=[2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2071,2072,2073,2074,2075,2076,2079];
+  const chests=STAGES.reduce((a,s)=>a+(s.chests||[]).filter(c=>isDone(c.id)).length,0);
+  const foes=STAGES.reduce((a,s)=>a+(s.enemies||[]).filter(e=>!String(e.id).includes(':enx:')&&isDone(e.id)).length,0);
+  const fish=fishIds.filter(id=>isDone('fish:'+id)).length;
+  const fishA=fishIds.filter(id=>isDone('fishA:'+id)).length;
+  $('stChests').textContent=`${snap.chests_opened ?? chests} / 187`;
+  $('stFoes').textContent=`${snap.enemies_found ?? foes} / 336`;
+  $('stFish').textContent=`${snap.fish_caught ?? fish} / 28`;
+  $('stFishA').textContent=`${snap.fish_a_rank ?? fishA} / 28`;
+  $('stFood').textContent=String(snap.gourmet_eaten ?? 0);
+  $('stQuests').textContent=String(snap.quests_done ?? 0);
+  if(p.lastSyncSlot){
+    $('syncSummary').innerHTML=`Last synced: <strong>${p.lastSyncSlot}</strong>${snap.subtitle?' — '+snap.subtitle:''}. Press <strong>F9</strong> to toggle click-through and <strong>F10</strong> to hide/show the HUD.`;
+  }
+}
+
+async function loadProgress(){
+  if(!window.pywebview) return;
+  try{
+    const raw=await window.pywebview.api.load_progress();
+    renderStats(JSON.parse(raw));
+  }catch(e){}
+}
+window.loadProgress=loadProgress;
+window.kaiLive=loadProgress;
+
+async function loadGuideStatus(){
+  try{
+    const r=await fetch('/api/guide_status');
+    const d=await r.json();
+    $('guideUrlInput').value=d.guideUrl||'https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough';
+    if(d.externalPack){
+      $('packInfo').innerHTML=`Local guide pack active: <code>${d.packPath}</code>`;
+    }
+  }catch(e){}
+}
+
+async function openGuideUrl(url){
+  const u=(url||$('guideUrlInput').value||'').trim();
+  const st=$('guideStatus');
+  if(!/^https?:\/\//i.test(u)){
+    st.className='status err';
+    st.textContent='Please enter a valid http:// or https:// URL.';
+    return;
+  }
+  st.className='status';
+  st.textContent='Opening Walkthrough Reader...';
+  try{
+    const r=await fetch('/api/open_guide',{method:'POST',body:JSON.stringify({url:u})});
+    const d=await r.json();
+    if(!r.ok||!d.ok) throw new Error(d.msg||'Failed to open URL');
+    st.className='status ok';
+    st.textContent='Opened in Walkthrough Reader: '+u;
+  }catch(e){
+    st.className='status err';
+    st.textContent=e.message;
+  }
+}
+
+$('btnOpenGuide').onclick=()=>openGuideUrl();
+$('guideUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter')openGuideUrl();});
+document.querySelectorAll('.chip[data-url]').forEach(b=>{
+  b.onclick=()=>{$('guideUrlInput').value=b.dataset.url;openGuideUrl(b.dataset.url);};
+});
+$('btnProfile').onclick=()=>openHub('profiles');
+$('btnAtlas').onclick=()=>openHub('map');
+$('btnSettings').onclick=()=>openHub('settings');
+$('btnOpenJournal').onclick=()=>openHub('overview');
+$('btnOverlay').onclick=()=>window.pywebview?.api.set_overlay_mode(true);
+$('btnLaunchOverlay').onclick=()=>window.pywebview?.api.set_overlay_mode(true);
+$('btnSync').onclick=async()=>{
+  const st=$('guideStatus');
+  try{
+    const raw=await window.pywebview.api.sync_save_now();
+    const d=JSON.parse(raw);
+    if(d.prog) renderStats(d.prog); else await loadProgress();
+    st.className='status ok';
+    st.textContent=d.msg||'Save synced.';
+  }catch(e){
+    st.className='status err';
+    st.textContent=e.message||'Sync failed';
+  }
+};
+$('hudStageSelect').onchange=async()=>{
+  const idx=Number($('hudStageSelect').value)||0;
+  await window.pywebview?.api.save_progress(JSON.stringify({stageIdx:idx}));
+};
+
+(async()=>{
+  await loadStages();
+  await loadProgress();
+  await loadGuideStatus();
+})();
+</script>
+</body>
+</html>
