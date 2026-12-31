@@ -142,9 +142,11 @@ body:not(.show-save-tag) .auto-tag{display:none}
 <!-- Map Zoom Modal -->
 <div class="modal-bg" id="mapModal">
   <div class="modal" style="max-width:94vw;max-height:92vh;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
       <button class="btn" id="mzPrev">&#9664;</button>
-      <strong id="mzTitle" style="flex:1;color:var(--accent)"></strong>
+      <strong id="mzTitle" style="flex:1;min-width:160px;color:var(--accent)"></strong>
+      <select id="mzPicker" style="max-width:260px"></select>
+      <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;white-space:nowrap"><input id="mapAllChapters" type="checkbox"> <span id="mapAllLbl">All maps</span></label>
       <button class="btn" id="mzNext">&#9654;</button>
       <button class="btn" id="mzClose" style="background:#c94040;color:#fff;border:none">&times; Close</button>
     </div>
@@ -165,6 +167,7 @@ let STAGES = [];
 let PROG = { stageIdx:0, checked:{}, autoChecked:{}, positions:{}, sizes:{}, hiddenPanels:{}, fontSize:10, syncIntervalMin:10, autoSwitchStage:true, opacity:0.92, hideDone:false };
 let SNAP = null;
 let MAP_IDX = 0;
+let MODAL_MAP_IDX = 0;
 let SAVE_TIMER = null;
 let SYNC_TIMER = null;
 let TOAST_TIMER = null;
@@ -286,18 +289,52 @@ document.addEventListener('contextmenu',e=>{
   const id=e.target.closest('[data-cid]')?.dataset.cid;
   if(id){e.preventDefault();toggleCheck(id,true)}
 });
+function getModalMaps(){
+  if ($('mapAllChapters')?.checked) {
+    return STAGES.flatMap((s, si) => (s.maps || []).map((m, mi) => ({ ...m, stageIdx: si, mapIdx: mi, stageLabel: s.label })));
+  }
+  const st = STAGES[PROG.stageIdx] || {};
+  return (st.maps || []).map((m, mi) => ({ ...m, stageIdx: PROG.stageIdx, mapIdx: mi, stageLabel: st.label || '' }));
+}
+function activeModalMap(){
+  const list = getModalMaps();
+  if (!list.length) return null;
+  if (!$('mapAllChapters')?.checked) MODAL_MAP_IDX = MAP_IDX;
+  MODAL_MAP_IDX = ((MODAL_MAP_IDX % list.length) + list.length) % list.length;
+  return { list, idx: MODAL_MAP_IDX, item: list[MODAL_MAP_IDX] };
+}
 function renderMap(){
   const st = STAGES[PROG.stageIdx] || {};
   const maps = st.maps || [];
-  if (!maps.length){ $('mapTitle').textContent = 'No map for this segment'; $('mapThumb').style.display='none'; return; }
-  MAP_IDX = ((MAP_IDX % maps.length) + maps.length) % maps.length;
-  const m = maps[MAP_IDX];
-  $('mapTitle').textContent = tr('Карта ','Map ')+`${MAP_IDX+1}/${maps.length}: ${m.label}`;
-  if($('mapThumb').getAttribute('src')!=='/'+m.src)$('mapThumb').src = '/' + m.src;
-  $('mapThumb').style.display = 'block';
+  if (!maps.length){
+    $('mapTitle').textContent = 'No map for this segment';
+    $('mapThumb').style.display='none';
+  } else {
+    MAP_IDX = ((MAP_IDX % maps.length) + maps.length) % maps.length;
+    const m = maps[MAP_IDX];
+    $('mapTitle').textContent = tr('Карта ','Map ')+`${MAP_IDX+1}/${maps.length}: ${m.label}`;
+    if($('mapThumb').getAttribute('src')!=='/'+m.src)$('mapThumb').src = '/' + m.src;
+    $('mapThumb').style.display = 'block';
+  }
   if ($('mapModal').style.display === 'flex'){
-    $('mzTitle').textContent = `Map ${MAP_IDX+1}/${maps.length} — ${m.label}`;
-    if($('mzImg').getAttribute('src')!=='/'+m.src)$('mzImg').src='/'+m.src;drawMap();
+    const cur = activeModalMap();
+    if (!cur) return;
+    const { list, idx, item } = cur;
+    const allOn = !!$('mapAllChapters')?.checked;
+    $('mzTitle').textContent = allOn
+      ? `${tr('Карта ','Map ')}${idx+1}/${list.length} — ${item.stageLabel}: ${item.label}`
+      : `${tr('Карта ','Map ')}${idx+1}/${list.length} — ${item.label}`;
+    const pk = $('mzPicker');
+    if (pk) {
+      const sig = allOn ? 'all:' + list.length : 'st:' + PROG.stageIdx + ':' + list.length;
+      if (pk.dataset.sig !== sig) {
+        pk.dataset.sig = sig;
+        pk.innerHTML = list.map((x, i) => `<option value="${i}">${esc(allOn ? `${x.stageLabel} — ${x.label}` : x.label)}</option>`).join('');
+      }
+      pk.value = String(idx);
+    }
+    if($('mzImg').getAttribute('src')!=='/'+item.src)$('mzImg').src='/'+item.src;
+    drawMap();
   }
 }
 const MOVIE_NAMES=["Sacred Journey", "Detective Scoirot", "Bravely Legends Awakening Of The Flame", "Crimson Fist", "Shinobi Punk Izayoi", "Human Game", "Cheer Star", "Mishy In Boots", "Golden Blood R 15 Ver", "Perfect Driver 2", "Gloria Dawn Of The Revolution", "Wolves Requiem"];
@@ -600,8 +637,29 @@ $('btnSet').onclick = () => openTab('settings');
 $('mapPrev').onclick = () => { MAP_IDX--; renderMap(); };
 $('mapNext').onclick = () => { MAP_IDX++; renderMap(); };
 $('mapThumb').onclick = $('mapZoom').onclick = () => { if(!STAGES[PROG.stageIdx].maps.length)return showToast(tr('Карта недоступна','Map not available'),'warn');$('mapModal').style.display='flex'; renderMap(); };
-$('mzPrev').onclick = () => { MAP_IDX--; renderMap(); };
-$('mzNext').onclick = () => { MAP_IDX++; renderMap(); };
+$('mzPrev').onclick = () => {
+  if ($('mapAllChapters')?.checked) { MODAL_MAP_IDX--; } else { MAP_IDX--; }
+  renderMap();
+};
+$('mzNext').onclick = () => {
+  if ($('mapAllChapters')?.checked) { MODAL_MAP_IDX++; } else { MAP_IDX++; }
+  renderMap();
+};
+$('mzPicker').onchange = () => {
+  const v = +$('mzPicker').value || 0;
+  if ($('mapAllChapters')?.checked) { MODAL_MAP_IDX = v; } else { MAP_IDX = v; }
+  renderMap();
+};
+$('mapAllChapters').onchange = () => {
+  if ($('mapAllChapters').checked) {
+    const list = getModalMaps();
+    const curIdx = list.findIndex(x => x.stageIdx === PROG.stageIdx && x.mapIdx === MAP_IDX);
+    MODAL_MAP_IDX = curIdx >= 0 ? curIdx : 0;
+  } else {
+    MODAL_MAP_IDX = MAP_IDX;
+  }
+  renderMap();
+};
 $('mzClose').onclick = () => { $('mapModal').style.display='none'; };
 
 window.onLockChange = locked => {
