@@ -39,12 +39,40 @@ fn webview_data_dir() -> std::path::PathBuf {
     dir
 }
 
+fn extract_lead_party(detail: &str) -> Option<String> {
+    // detail.json lines look like: " Van \tLv12 Risette \tLv11"
+    for line in detail.lines() {
+        if let Some(pos) = line.find("Lv") {
+            let before = line[..pos].trim();
+            let name = before.split_whitespace().last().unwrap_or("").trim();
+            let digits: String = line[pos + 2..]
+                .chars()
+                .take_while(|c| c.is_ascii_digit())
+                .collect();
+            if !name.is_empty() && !digits.is_empty() {
+                return Some(format!("{name} Lv{digits}"));
+            }
+        }
+    }
+    None
+}
+
 fn build_discord_presence(p: &Progress, stages: &[StageData]) -> discord::PresenceUpdate {
     let enabled = p.options["discord"] == true;
     let stage_label = stages
         .get(p.stage_idx)
         .map(|s| s.label.as_str())
-        .unwrap_or("Kai no Kiseki");
+        .unwrap_or("Trails beyond the Horizon");
+    let lead = p
+        .snapshot
+        .get("lead_party")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let details = if lead.is_empty() {
+        stage_label.to_string()
+    } else {
+        format!("{stage_label} • {lead}")
+    };
     let chests_done: usize = stages
         .iter()
         .flat_map(|s| s.chests.iter())
@@ -67,11 +95,17 @@ fn build_discord_presence(p: &Progress, stages: &[StageData]) -> discord::Presen
         .iter()
         .filter(|id| p.is_done(&format!("fishA:{id}")))
         .count();
+    let gourmet = p
+        .snapshot
+        .get("gourmet_eaten")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
     discord::PresenceUpdate {
         enabled,
         client_id: String::new(),
-        details: stage_label.to_string(),
-        state: format!("Chests {chests_done}/187 • Foes {foes_done}/336 • Fish {fish_done}/28 (A: {fish_a_done}/28)"),
+        details,
+        state: format!("Chests {chests_done}/187 • Foes {foes_done}/336 • Fish {fish_done}/28 (A: {fish_a_done})"),
+        large_text: format!("The Legend of Heroes: Trails beyond the Horizon • Gourmet {gourmet}/191"),
     }
 }
 
@@ -311,6 +345,9 @@ fn update(
                 p.unlocked = p.unlocked.max(index);
             }
             let mut view = json!(&snap);
+            if let Some(lead) = extract_lead_party(&snap.detail) {
+                view["lead_party"] = json!(lead);
+            }
             for k in ["auto_checked", "save_sig", "item_ids", "detail"] {
                 view.as_object_mut().unwrap().remove(k);
             }
@@ -718,7 +755,7 @@ fn main() {
     )
     .ok();
     let main_win = WindowBuilder::new()
-        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.8")
+        .with_title("Kai no Kiseki — Offline Glossary & Overlay v2.10.9")
         .with_window_icon(app_icon.clone())
         .with_inner_size(LogicalSize::new(1280.0, 820.0))
         .with_min_inner_size(LogicalSize::new(860.0, 560.0))
