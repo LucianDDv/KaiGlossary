@@ -50,6 +50,21 @@ pub fn watch(
     thread::spawn(move || {
         watch_folder(config, || events.send_event(UserEvent::SaveChanged).is_ok())
     });
+    // Periodic 5-minute save bit-diff check (compares current vs previous save scenario flags)
+    let diff_prefs = prefs.clone();
+    let diff_proxy = proxy.clone();
+    thread::spawn(move || loop {
+        thread::sleep(Duration::from_secs(300));
+        let (root, slot) = {
+            let p = diff_prefs.lock().unwrap();
+            (p.save_root.clone(), p.slot.clone())
+        };
+        if let Some(flipped) = save_sync::check_latest_flag_diff(&root, &slot) {
+            if !flipped.is_empty() {
+                let _ = diff_proxy.send_event(UserEvent::SaveChanged);
+            }
+        }
+    });
     thread::spawn(move || unsafe {
         let mut prev = [0, 0];
         let mut timer = Instant::now();
