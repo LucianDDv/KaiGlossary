@@ -1,6 +1,6 @@
 [package]
 name = "kai_glossary"
-version = "2.10.4"
+version = "2.10.5"
 edition = "2021"
 description = "Kai no Kiseki Offline Glossary, Modular In-Game Overlay & Live Save Sync (Native Rust)"
 
