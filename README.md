@@ -2,6 +2,8 @@
 
 A lightweight, standalone native Rust + WebView2 companion app and transparent in-game HUD overlay for ***The Legend of Heroes: Kai no Kiseki — Farewell, O Zemuria*** (*Trails beyond the Horizon*), featuring real-time `user.dat` save synchronization, chapter-by-chapter completion checklists, 28/28 Fish + Rank A tracking, trophy progress, and a built-in Walkthrough URL Reader.
 
+> **AI Disclosure:** This project was **100% written with AI** (directed and tested by [LucianDDv](https://github.com/LucianDDv)).
+>
 > **Copyright & Attribution Notice:** To respect walkthrough authors' copyright, this repository and its public release executable **do not bundle** third-party walkthrough prose, screenshots, maps, or videos. Instead, you can load any walkthrough directly from its main page URL inside the built-in Walkthrough Reader (supporting the original authors' pages directly), or optionally supply your own personal local `guide_pack.zip`.
 
 ---
@@ -55,5 +57,7 @@ The script packs the copyright-clean open assets, runs Rust unit tests, builds t
 
 ## Credits & Disclaimer
 
+- **AI Agent:** Built 100% with **Antigravity** (Google DeepMind).
+- **Project Direction & Testing:** [LucianDDv](https://github.com/LucianDDv).
 - **Recommended Walkthrough Authors:** **BlazingMeat** & **Zoelius** on [Neoseeker](https://www.neoseeker.com/the-legend-of-heroes-kai-no-kiseki/walkthrough).
 - *The Legend of Heroes: Kai no Kiseki* / *Trails beyond the Horizon* and all related trademarks are the property of **Nihon Falcom Corporation**. This is an unofficial, non-commercial fan companion tool.
