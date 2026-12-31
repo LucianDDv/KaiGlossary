@@ -60,7 +60,8 @@ function breakdownHtml(stageIdx,withOpenBtn){
  const openBtn=withOpenBtn?`<div style="margin-top:6px">${command('stage-'+stageIdx,tr('Перейти к этапу','Open stage'),true)}</div>`:'';
  return `<div class="prog-inner"><div class="group-grid">${cards.join('')}</div>${openBtn}</div>`;
 }
-const rows=(i=PROG.stageIdx)=>kinds.flatMap(k=>(STAGES[i]?.[k]||[]).map(t=>({...t,kind:k,stage:i})));
+const isPluginItem=t=>t?.cat==='plugin'||String(t?.ty||'').toLowerCase().includes('arts plugin');
+const rows=(i=PROG.stageIdx)=>kinds.flatMap(k=>(STAGES[i]?.[k]||[]).map(t=>({...t,kind:k,stage:i}))).filter(t=>opt().showPlugins||!isPluginItem(t));
 const trackRows=(i=PROG.stageIdx)=>rows(i).filter(t=>!t.auto);
 const displayName=t=>t?.n||t?.t||'—';
 const isEntryDone=t=>isAutoDone(t,t.stage??PROG.stageIdx)||isDone(t.id);
@@ -279,6 +280,7 @@ function draw(){
    ${check('magnet',tr('Прилипание панелей','Snap panels'),o.magnet!==false)}
    ${check('warn',tr('Предупреждать при переходе этапа','Warn on stage change'),o.warn!==false)}
    ${check('showSaveTag',tr('Показывать метки [Save]','Show [Save] badges'),!!o.showSaveTag)}
+   ${check('showPlugins',tr('Показывать и учитывать Arts Plugins','Show & count Arts Plugins'),!!o.showPlugins)}
   </div>
   <details style="margin:6px 0"><summary style="cursor:pointer;color:#79e5c4">${tr('Непрозрачность отдельных панелей','Per-panel opacity')}</summary><div class="gridForm" style="margin-top:8px">${panelNames.map((k,i)=>esc([tr('Панель','Toolbar'),tr('Трофеи','Trophies'),tr('Рыбалка','Fish'),...groups()][i])+'<input type="range" min="0" max="100" id="alpha-'+k+'" value="'+Math.round((o.alpha?.[k]??PROG.opacity)*100)+'">').join('')}</div></details>
   <div class="set-btns" style="margin-top:8px">${command('resetView',tr('Сбросить позиции и размеры','Reset positions & sizes'))}</div>
@@ -325,7 +327,7 @@ function draw(){
   <h3>${tr('Добавить противника','Add enemy')}</h3><input id="enemyName" placeholder="Name" maxlength="120"> <input type="number" id="enemyId" placeholder="ID" min="0" max="1023"> ${command('addEnemy','+')}
   <h3>${tr('Привязать код карты к этапу','Map code override')}</h3><input id="locCode" maxlength="16" value="${esc(PROG.snapshot?.location_code||'')}"> ${command('setLoc',tr('Связать','Link'))} ${command('unlink',tr('Отвязать','Unlink'))}`;
  }else{
-  html=`<article>Windows x64 · KaiGlossary 2.10.6 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
+  html=`<article>Windows x64 · KaiGlossary 2.10.7 · WebView2<br>${esc(layoutKey)} · ${esc(PROG.lastSyncSlot||'—')} · ${timeText(PROG.lastSyncEpoch)}<br>${esc(PROG.saveRoot||'Saved Games / Falcom / Kai')} · ${esc(PROG.slot||'Latest')}<br>CRC · ${PROG.snapshot?.crc_ok?'OK':'—'} · ${esc(PROG.snapshot?.location_code||'—')}<br>${tr('Записи врагов','Enemy IDs')} · ${esc(PROG.snapshot?.recs?.join(', '))}</article><pre id="logText"></pre>`;
   Promise.all([fetch('/api/log').then(r=>r.json()),fetch('/api/hotkey_status').then(r=>r.json())]).then(([log,hk])=>setText('logText',[hk.warning,...log].filter(Boolean).join('\n')||'OK'));
  }
  if(['items','overview'].includes(currentTab)&&catalog.hints[PROG.stageIdx])html='<article>⚑ '+esc(tr(...catalog.hints[PROG.stageIdx]))+'</article>'+html;
@@ -409,7 +411,7 @@ $('hub').onclick=async e=>{
   if(keys[0]===keys[1]||keys.some(k=>!Number.isInteger(k)||k<1||k>12)||!Number.isInteger(monitor)||monitor<0||monitor>32)return showToast(tr('Выберите разные клавиши F1–F12 и монитор 0–32','Choose distinct keys F1–F12 and monitor 0–32'),'err');
   remapLayout();
   o.lang=v('language');o.mode=v('viewMode');o.duration=num(+v('duration'),0,30);o.gameTitle=v('gameTitle');
-  for(const k of ['pad','warn','live','spoiler','magnet','follow','discord','showSaveTag'])o[k]=$(k).checked;
+  for(const k of ['pad','warn','live','spoiler','magnet','follow','discord','showSaveTag','showPlugins'])o[k]=$(k).checked;
   o.alpha={};for(const k of panelNames)if(+v('alpha-'+k)!==Math.round(PROG.opacity*100))o.alpha[k]=+v('alpha-'+k)/100;
   PROG.hideDone=$('uHideDone').checked;
   PROG.autoSwitchStage=$('uAutoStage').checked;
