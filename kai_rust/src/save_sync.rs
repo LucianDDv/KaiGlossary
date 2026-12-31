@@ -614,8 +614,10 @@ pub fn read_latest_save_snapshot(
     snap.achievements_done = (0..320).filter(|&aid| ach_done(aid)).count();
 
     snap.trophies = (0..307).into_iter().filter(|&id| ach_done(id)).collect();
+    let mut movie_brochures_got = 0usize;
     for id in 330u16..=341 {
         if got_items.contains(&id) {
+            movie_brochures_got += 1;
             snap.auto_checked.push(format!("movie:{id}"));
         }
     }
@@ -744,8 +746,13 @@ pub fn read_latest_save_snapshot(
                             .unwrap_or(false)
                     })
             } else if ty.contains("brochure") {
-                // A cinema opportunity does not identify a specific movie.
-                false
+                // Auto-check each chapter's Brochure (N/12) window once N movie brochures (330..=341) are collected.
+                ty.split('(')
+                    .nth(1)
+                    .and_then(|s| s.split('/').next())
+                    .and_then(|n| n.trim().parse::<usize>().ok())
+                    .map(|target| target > 0 && movie_brochures_got >= target)
+                    .unwrap_or(false)
             } else if ty.contains("bath") {
                 if ty.contains("(1/4)") {
                     ach_done(111) // EX: Edith Sauna Visited
@@ -774,7 +781,82 @@ pub fn read_latest_save_snapshot(
         }
     }
 
+    // Record scenario-flag bit diffs (0x0000A0..0x0010A0, excluding chest bits 316..648)
+    // into <profiles_dir>/event_flag_diffs.log whenever a new save flips bits 0 -> 1.
+    #[cfg(not(test))]
+    record_flag_diff_from_buf(&buf, &snap.slot, &snap.subtitle);
+
     Ok(snap)
+}
+
+pub fn record_flag_diff_from_buf(buf: &[u8], slot: &str, location: &str) -> Vec<usize> {
+    use std::io::Write;
+    const BASE: usize = 0x0000A0;
+    const LEN: usize = 4096;
+    if buf.len() < BASE + LEN {
+        return vec![];
+    }
+    let cur = &buf[BASE..BASE + LEN];
+    let state_path = crate::progress::progress_path().with_file_name("last_flags.bin");
+    let mut flipped = Vec::new();
+    if let Ok(prev) = fs::read(&state_path) {
+        if prev.len() == LEN {
+            for (byte_i, (&old_b, &new_b)) in prev.iter().zip(cur.iter()).enumerate() {
+                let gained = new_b & !old_b;
+                if gained != 0 {
+                    for b in 0..8 {
+                        if (gained >> b) & 1 != 0 {
+                            let bit_idx = byte_i * 8 + b;
+                            // Skip known treasure chest bits (316..649)
+                            if !(316..649).contains(&bit_idx) {
+                                flipped.push(bit_idx);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let _ = fs::write(&state_path, cur);
+    if !flipped.is_empty() {
+        let sec = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        let preview: Vec<String> = flipped.iter().take(32).map(|b| b.to_string()).collect();
+        let suffix = if flipped.len() > 32 {
+            format!(" (+{} more)", flipped.len() - 32)
+        } else {
+            String::new()
+        };
+        let line = format!(
+            "{sec}  [{slot}] {location} | +{} flag bits: [{}]{suffix}",
+            flipped.len(),
+            preview.join(", ")
+        );
+        crate::desktop::log(&format!("Flag diff: {line}"));
+        let log_path = crate::progress::progress_path().with_file_name("event_flag_diffs.log");
+        if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(log_path) {
+            let _ = writeln!(f, "{line}");
+        }
+    }
+    flipped
+}
+
+pub fn check_latest_flag_diff(save_root: &str, wanted_slot: &str) -> Option<Vec<usize>> {
+    let (_, dat, _) = slots(save_root)
+        .into_iter()
+        .find(|(_, d, _)| wanted_slot.is_empty() || slot_name(d) == wanted_slot)?;
+    let buf = read_and_decompress_with_retry(&dat).ok()?;
+    let slot = slot_name(&dat);
+    let loc_code = String::from_utf8_lossy(&buf[0x4250c..0x4251c])
+        .split('\0')
+        .next()
+        .unwrap_or("")
+        .to_string();
+    let loc = location_name_from_code(&loc_code);
+    let loc_label = if loc.is_empty() { loc_code } else { loc.to_string() };
+    Some(record_flag_diff_from_buf(&buf, &slot, &loc_label))
 }
 
 #[cfg(test)]
